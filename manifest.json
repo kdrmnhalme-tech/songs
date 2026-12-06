@@ -1,0 +1,26 @@
+{
+ "name": "Songwriting ERP",
+ "short_name": "Songwriting",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b110d",
+ "theme_color": "#0b110d",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ],
+ "share_target": {
+  "action": "./index.html",
+  "method": "GET",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url"
+  }
+ }
+}

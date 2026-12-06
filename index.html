@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b110d">
+<title>Songwriting ERP</title>
+<style>
+:root{--bg:#0b110d;--card:#141d17;--card2:#1d2a22;--line:#26352b;--tx:#eaf3ec;--mu:#8ea597;--g:#22c55e;--g2:#15803d;--lg:#86efac;--y:#facc15;--r:18px;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:92px}
+main{max-width:620px;margin:0 auto;padding:14px}
+h2{font-size:22px}h3{font-size:20px;margin:0 40px 6px 0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.mu{color:var(--mu);font-size:14px}.g{color:var(--g)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.big{font-size:48px;font-weight:800;color:var(--g);line-height:1.1}
+.big span,.mid span{font-size:16px;color:var(--mu);font-weight:600}
+.mid{font-size:30px;font-weight:800;line-height:1.2}
+.btn{background:var(--g);color:#04210f;font-weight:700;padding:13px 18px;border-radius:14px}
+.btn.alt{background:var(--y);color:#2b2200}.btn:disabled{opacity:.5}
+.wide{width:100%;font-size:18px;padding:16px;margin:10px 0}
+.ghost{background:var(--card2);padding:10px 14px;border-radius:12px}
+.ic{width:40px;height:40px;border-radius:10px;background:var(--card2)}
+.ar{width:46px;height:46px;border-radius:50%;background:var(--card2);font-size:26px}
+input,select,textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin:4px 0 12px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+label{font-size:13px;color:var(--mu)}
+.wk,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wk{text-align:center;color:var(--mu);font-size:13px;margin:14px 0 5px}
+.day{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px}
+.day small{font-size:11px;font-weight:700;min-height:13px}
+.d0{background:#222f27;color:var(--mu)}.d1{background:var(--y);color:#2b2200}.d2{background:var(--lg);color:#052e16}.d3{background:var(--g2);color:#fff}
+.td{outline:2px solid #fff;outline-offset:1px}
+.lg{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:700}.lg span{padding:4px 10px;border-radius:20px}
+.bar{height:14px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--g));border-radius:9px}
+.stat{padding:16px;border-radius:var(--r);font-weight:700;font-size:17px;margin:12px 0}
+.stat.bad{background:#3b1d12;color:#fdba74;border:1px solid #9a3412}
+.stat.ok{background:#12351e;color:var(--lg);border:1px solid var(--g2)}
+.stat.warn{background:#3b3205;color:var(--y);border:1px solid #854d0e}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g2>.card{margin:0}
+.beat{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;cursor:pointer}
+.beat .bar{grid-column:1/-1;margin-top:0}
+.play{width:54px;height:54px;border-radius:50%;background:var(--g);color:#04210f;font-size:20px}
+.pct{font-size:24px;font-weight:800;color:var(--g)}
+.tag{background:#143d22;color:var(--lg);border-radius:20px;padding:2px 10px;font-size:12px;margin-left:8px;font-weight:600;vertical-align:middle}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:14px 0}
+.seg button{flex:1;padding:11px;border-radius:11px;font-weight:700;color:var(--mu)}.seg .on{background:var(--g);color:#04210f}
+.ti{font-weight:700;font-size:18px;margin:0;flex:1}
+.pill{padding:9px 14px;border-radius:20px;background:#3b3205;color:var(--y);font-weight:700;font-size:14px;white-space:nowrap}
+.pill.on{background:var(--g2);color:#fff}
+.part.dn{border-color:var(--g2)}
+.file{display:inline-block;background:var(--card2);padding:10px 14px;border-radius:12px;font-size:14px;cursor:pointer}
+audio{width:100%;margin-top:10px}img.ph{width:100%;border-radius:12px;margin-top:10px}
+.txt{white-space:pre-wrap;margin-top:6px}
+.item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.item>div{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.chip{background:var(--card2);padding:10px 15px;border-radius:20px;font-weight:700}
+.chip:active{background:var(--g2)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;background:#0e1611;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;padding:8px 0 7px;border-radius:12px;color:var(--mu);font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}nav button span{font-size:19px;line-height:1}nav button em{font-style:normal}#cl[data-s=ok] em{color:var(--g)}#cl[data-s=err]{color:var(--y)}.stat a,a.ghost{color:inherit;text-decoration:none}a.ghost{display:inline-block}
+nav button.on{background:#143d22;color:var(--g)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:9}.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));position:relative}
+.x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;background:var(--card2)}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:24px}}
+#tst{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--g);color:#04210f;font-weight:700;padding:12px 20px;border-radius:30px;z-index:20;display:none;max-width:90%;text-align:center}#tst.on{display:block}
+
+.modal{z-index:14!important}
+#ed{position:fixed;inset:0;background:var(--bg);z-index:12;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#ed.on{display:flex}
+.eh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.eb{flex:1;overflow:auto;padding:14px 14px 24px;max-width:620px;width:100%;margin:0 auto}
+.ef{border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0e1611}
+.ef>*{max-width:620px;margin-left:auto;margin-right:auto}
+#edt{min-height:52vh;font-size:18px;line-height:1.7;resize:none}
+.ln{display:flex;align-items:flex-start;gap:14px;padding:5px 0;font-size:20px;line-height:1.35}
+.sy{width:24px;text-align:right;color:var(--mu);font-size:16px;padding-top:3px;flex:none}
+.lt{flex:1;overflow-wrap:anywhere}.cl{display:flex;gap:6px;flex:none}.gap{height:18px}
+.play.sm{width:38px;height:38px;font-size:15px;flex:none}
+.pk{display:flex;gap:14px;width:100%;text-align:left;padding:12px;border-radius:12px;background:var(--card2);margin-bottom:6px;font-size:18px}
+.rd{width:14px;height:14px;border-radius:50%;background:#ef4444;animation:bl 1s infinite;flex:none}@keyframes bl{50%{opacity:.25}}
+.pv{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pc{text-align:right}.pc small{display:block;font-size:11px;font-weight:600;color:var(--mu)}
+
+#tb{position:fixed;left:0;right:0;top:0;z-index:30;display:none;align-items:center;gap:10px;background:#143d22;border-bottom:1px solid var(--g2);padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}#tb.on{display:flex}
+#tb b{font-size:20px;color:var(--lg);font-variant-numeric:tabular-nums}#tb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mu)}
+#tb button{padding:8px 14px;border-radius:12px;background:var(--card2);font-weight:700}#tb .sp{background:#ef4444;color:#fff}
+body.tm main{padding-top:58px}body.tm #ed{padding-top:calc(52px + env(safe-area-inset-top,0px))}
+#bp{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:6;display:none;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:8px 12px}#bp.on{display:flex}
+#bp .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#bp button{width:40px;height:40px;border-radius:50%;background:var(--g);color:#04210f;font-size:16px}#bp .sp{background:#ef4444;color:#fff}
+body.ed-open #bp{bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:13}
+.more{margin:22px 0 6px;text-align:center}.more button{color:var(--mu);font-size:13px;text-decoration:underline;padding:10px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.pick label{display:block;text-align:center;background:var(--card2);border-radius:14px;padding:18px 8px;font-weight:700;cursor:pointer}
+#qb{position:fixed;right:14px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:6;width:52px;height:52px;border-radius:50%;background:var(--y);color:#2b2200;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.4)}body.ed-open #qb{display:none}
+</style><link rel="manifest" href="manifest.json"></head>
+<body>
+<main id="vw"></main>
+<nav><button data-t="t"><span>📅</span>Tracker</button><button data-t="d"><span>📊</span>Dashboard</button><button data-t="b"><span>🎵</span>My Beats</button><button data-t="v"><span>⭐</span>Vault</button><button id="cl" data-s="off" onclick="syncM()" aria-label="Google backup"><span id="ci">☁️</span><em id="ct">Sync</em></button></nav>
+<button id="qb" onclick="quick()" aria-label="Quick idea">💡</button><div id="tb"></div><div id="bp"></div><div class="modal" id="mdl"></div><div id="ed"></div><div id="tst"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),TD=()=>ds(new Date());
+const fmt=h=>Math.round(h*100)/100;
+const fd=k=>new Date(k+'T00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
+let S={};try{S=JSON.parse(localStorage.getItem('sw_erp'))||{}}catch(e){}
+S=Object.assign({sessions:[],beats:[],raws:[],parts:[],targets:{},frees:[],vault:[],ideas:[],rev:0},S);
+let cfg={},Q={up:[],del:[]};try{cfg=JSON.parse(localStorage.getItem('sw_cfg'))||{}}catch(e){}try{Q=Object.assign(Q,JSON.parse(localStorage.getItem('sw_q')))}catch(e){}
+const persist=()=>{try{localStorage.setItem('sw_erp',JSON.stringify(S))}catch(e){toast('Could not save: browser storage is full')}};
+const save=()=>{S.rev=Date.now();persist();kick()};
+try{navigator.storage&&navigator.storage.persist()}catch(e){}
+
+/* blob storage (audio + photos) in IndexedDB */
+const DB=new Promise(r=>{try{const q=indexedDB.open('sw_erp',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const idb=async(mode,fn)=>{const d=await DB;if(!d)return;return new Promise(r=>{try{const t=d.transaction('b',mode),q=fn(t.objectStore('b'));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>r()}catch(e){r()}})};
+const bput=(id,b)=>idb('readwrite',s=>s.put(b,id)),bget=id=>idb('readonly',s=>s.get(id)),bdel=id=>{if(!id)return;qDel(id);return idb('readwrite',s=>s.delete(id))};
+async function att(f,old,kind){if(f&&f.size){if(!await DB){toast('File storage is unavailable in this browser');return old||''}if(old)bdel(old);const id=uid();await bput(id,f);qUp(id,kind,f);return id}return old||''}
+const U={},IF={};
+async function dl(id){return IF[id]||(IF[id]=(async()=>{try{toast('Downloading from Google Drive…');const r=await api('file',{id}),bin=atob(r.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const b=new Blob([u],{type:r.mime});await bput(id,b);return b}catch(e){return null}finally{delete IF[id]}})())}
+async function url(id){if(!U[id]){let b=await bget(id);if(!b&&cfg.url)b=await dl(id);if(!b)return'';U[id]=URL.createObjectURL(b)}return U[id]}
+function hydrate(){$$('[data-b]').forEach(async e=>{const u=await url(e.dataset.b);if(u)e.src=u})}
+
+/* in-app beat player */
+const A=new Audio();let pid=null;
+function mark(){$$('[data-play]').forEach(b=>b.textContent=(b.dataset.play===pid&&!A.paused)?'⏸':'▶');mini()}
+function mini(){const e=$('#bp');if(!e)return;const b=S.beats.find(x=>x.audio===pid);
+ if(!b||(A.paused&&!A.currentTime)){e.classList.remove('on');return}
+ e.classList.add('on');e.innerHTML=`<span>🎵</span><span class="nm">${esc(b.name)}</span><button onclick="play('${pid}')" aria-label="Play or pause">${A.paused?'▶':'⏸'}</button><button class="sp" onclick="stopBeat()" aria-label="Stop">⏹</button>`}
+function stopBeat(){A.pause();A.currentTime=0;mark()}
+A.loop=true
+A.onplay=A.onpause=A.onended=mark;
+async function play(id){if(pid===id&&!A.paused){A.pause();return}A.src=await url(id);pid=id;A.play().catch(()=>toast('Could not play this file'))}
+
+/* work timer: persists across reloads, shown on every screen */
+let W=null;try{W=JSON.parse(localStorage.getItem('sw_timer'))}catch(e){}
+const wsave=()=>{try{W?localStorage.setItem('sw_timer',JSON.stringify(W)):localStorage.removeItem('sw_timer')}catch(e){}};
+const wsec=()=>W?Math.floor(((W.run?Date.now():W.pausedAt)-W.start-W.paused)/1000):0;
+const wfmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):m)+':'+pad(s%60)};
+function wStart(beat){if(W){toast('A timer is already running');return}W={beat,start:Date.now(),paused:0,run:true,pausedAt:0,date:TD(),st:new Date().toTimeString().slice(0,5)};wsave();wDraw();toast('Timer started ⏱')}
+function wPause(){if(!W)return;if(W.run){W.run=false;W.pausedAt=Date.now()}else{W.paused+=Date.now()-W.pausedAt;W.run=true}wsave();wDraw()}
+function wStop(){if(!W)return;const m=Math.round(wsec()/60);
+ if(m>=300){modal(`<h3>That timer shows ${fmt(m/60)} hours</h3><p class="mu" style="margin:8px 0 14px">Did you forget to stop it? Enter the minutes you really worked.</p><input id="wm" type="number" min="0" max="1440" value="60"><div class="row"><button class="ghost" onclick="closeM()">Back</button><button class="btn" onclick="wFin(+$('#wm').value||0)">Save</button></div>`);return}
+ wFin(m)}
+function wFin(m){const b=W.beat;if(m>0)S.sessions.push({id:uid(),date:W.date,min:Math.min(1440,m),start:W.st,beat:b,note:'Timer'});
+ W=null;wsave();closeM();wDraw();if(m>0){save();toast('Saved '+m+' min ✓')}else toast('Timer stopped (0 min)');render()}
+function wDraw(){const e=$('#tb');if(!W){e.classList.remove('on');document.body.classList.remove('tm');return}
+ e.classList.add('on');document.body.classList.add('tm');
+ e.innerHTML=`<span>⏱</span><b id="wt">${wfmt(wsec())}</b><span class="nm">${esc(bn(W.beat)||'Writing')}${W.run?'':' · paused'}</span><button onclick="wPause()">${W.run?'⏸ Pause':'▶ Resume'}</button><button class="sp" onclick="wStop()">⏹ Stop</button>`}
+setInterval(()=>{const e=$('#wt');if(e&&W)e.textContent=wfmt(wsec())},500);
+
+/* ui helpers */
+let tab='t',vm=new Date(),bid=null,sec='raw',cb,tt;vm.setDate(1);
+const modal=h=>{$('#mdl').innerHTML='<div class="sheet"><button class="x" onclick="closeM()">✕</button>'+h+'</div>';$('#mdl').classList.add('on')};
+const closeM=()=>{$('#mdl').classList.remove('on');$('#mdl').innerHTML=''};
+$('#mdl').onclick=e=>{if(e.target.id==='mdl')closeM()};
+const ask=(t,f)=>{cb=f;modal(`<h3>${t}</h3><div class="row"><button class="btn" style="background:#ef4444;color:#fff" onclick="closeM();cb()">Delete</button><button class="ghost" onclick="closeM()">Cancel</button></div>`)};
+const toast=h=>{const e=$('#tst');e.textContent=h;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)};
+const P=(a,b)=>`<div class="bar"><i style="width:${b>0?Math.min(100,a/b*100):(a>0?100:0)}%"></i></div>`;
+const FIRST=()=>{const a=S.sessions.map(s=>s.date).concat(S.beats.map(b=>b.added)).sort();return a[0]||TD()};
+const dayMin=d=>S.sessions.filter(s=>s.date===d).reduce((a,s)=>a+s.min,0);
+const sum=(f,t)=>S.sessions.filter(s=>s.date>=f&&s.date<=t).reduce((a,s)=>a+s.min,0);
+const bn=id=>(S.beats.find(b=>b.id===id)||{}).name||'';
+const bopts=sel=>'<option value="">— No beat —</option>'+S.beats.map(b=>`<option value="${b.id}"${b.id===sel?' selected':''}>${esc(b.name)}</option>`).join('');
+function bS(id){const s=S.sessions.filter(x=>x.beat===id),p=S.parts.filter(x=>x.beat===id);return{min:s.reduce((a,x)=>a+x.min,0),n:s.length,ch:p.filter(x=>x.type==='Chorus'),vs:p.filter(x=>x.type==='Verse'),p}}
+function streak(){const set=new Set(S.sessions.filter(s=>s.min>0).map(s=>s.date));const d=new Date();let c=0;if(!set.has(ds(d)))d.setDate(d.getDate()-1);while(set.has(ds(d))){c++;d.setDate(d.getDate()-1)}return c}
+
+function render(){
+ $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ $('#vw').innerHTML=tab==='t'?tracker():tab==='d'?dash():tab==='v'?vaultView():bid?beatDetail():beats();
+ hydrate();mark()}
+$$('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;bid=null;render();scrollTo(0,0)});
+
+/* ---------- TRACKER ---------- */
+function mv(n){vm=new Date(vm.getFullYear(),vm.getMonth()+n,1);render()}
+function tracker(){
+ const y=vm.getFullYear(),m=vm.getMonth(),dim=new Date(y,m+1,0).getDate(),first=(new Date(y,m,1).getDay()+6)%7,pre=y+'-'+pad(m+1)+'-',tot=sum(pre+'01',pre+'31');
+ let c='';for(let i=0;i<first;i++)c+='<i></i>';
+ for(let d=1;d<=dim;d++){const k=pre+pad(d),t=dayMin(k),l=t>=60?3:t>=30?2:t>0?1:0;
+  const miss=!t&&k<TD()&&k>=FIRST();c+=`<button class="day d${l}${k===TD()?' td':''}" onclick="dayM('${k}')"><b>${d}</b><small>${t?(t<60?t+'m':fmt(t/60)+'h'):(miss?'✕':'')}</small></button>`}
+ return `<div class="row"><button class="ar" onclick="mv(-1)" aria-label="Previous month">‹</button><h2>${vm.toLocaleString('en',{month:'long'})} ${y}</h2><button class="ar" onclick="mv(1)" aria-label="Next month">›</button></div>
+ <div class="card"><div class="mu">Total this month</div><div class="big">${fmt(tot/60)} <span>hrs</span></div></div>
+ <button class="btn wide" onclick="dayM(TD())">+ Log writing time</button>
+ <div class="wk">${['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')}</div><div class="cal">${c}</div>
+ <div class="lg"><span class="d0">0 min</span><span class="d1">1–29 min</span><span class="d2">30–59 min</span><span class="d3">60+ min</span></div>`}
+function dayM(k,eid,bt){
+ const L=S.sessions.filter(s=>s.date===k).sort((a,b)=>(a.start||'99').localeCompare(b.start||'99')),t=dayMin(k),
+ e=S.sessions.find(s=>s.id===eid)||{date:k,min:'',start:'',beat:bt||'',note:''};
+ modal(`<h3>${new Date(k+'T00:00').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'short'})}</h3>
+ <div class="mu">Day total: <b class="g">${t} min = ${fmt(t/60)} hr</b></div>
+ ${L.map(s=>`<div class="item"><div><b>${s.min} min</b>${s.start?' · '+s.start:''}${s.beat?' · 🎵 '+esc(bn(s.beat)):''}<div class="mu">${esc(s.note)}</div></div><button class="ic" onclick="dayM('${k}','${s.id}')" aria-label="Edit">✎</button><button class="ic" onclick="ask('Delete this session?',()=>delS('${s.id}'))" aria-label="Delete">✕</button></div>`).join('')}
+ <form onsubmit="saveS(event,'${e.id||''}')" style="margin-top:16px"><b>${e.id?'Edit session':'Add session'}</b>
+ <div class="chips">${[0,10,15,30,45,60].map(n=>`<button type="button" class="chip" onclick="$('#mi').value=${n}">${n?n+'m':'0 · skipped'}</button>`).join('')}</div>
+ <label>Minutes</label><input id="mi" name="min" type="number" min="0" max="1440" required inputmode="numeric" value="${e.min}">
+ <label>Beat (optional)</label><select name="beat">${bopts(e.beat)}</select>
+ <label>Date</label><input type="date" name="date" required value="${e.date}">
+ <label>Start time (optional)</label><input type="time" name="start" value="${e.start||''}">
+ <label>Note (optional)</label><input name="note" value="${esc(e.note)}" placeholder="What did you write?">
+ <button class="btn wide">${e.id?'Update':'Save'} session</button></form>`)}
+function saveS(ev,id){ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target)),o={date:f.date,min:Math.min(1440,Math.max(0,parseInt(f.min)||0)),start:f.start,beat:f.beat,note:f.note.trim()};
+ if(id)Object.assign(S.sessions.find(s=>s.id===id),o);else S.sessions.push({id:uid(),...o});
+ save();closeM();render();toast('Saved ✓ '+fmt(dayMin(o.date)/60)+' hr that day')}
+function delS(id){const s=S.sessions.find(x=>x.id===id);S.sessions=S.sessions.filter(x=>x.id!==id);save();render();dayM(s.date)}
+
+/* ---------- DASHBOARD ---------- */
+function setT(){S.targets[TD().slice(0,7)]=Math.max(0,+$('#tg').value||0);save();render();toast('Target saved ✓')}
+function dash(){
+ const n=new Date(),y=n.getFullYear(),mo=n.getMonth(),dim=new Date(y,mo+1,0).getDate(),dn=n.getDate(),pre=y+'-'+pad(mo+1)+'-',T=S.targets[pre.slice(0,7)]||0;
+ const rg=w=>[(w-1)*7+1,w<4?w*7:dim],ws=w=>{const r=rg(w);return sum(pre+pad(r[0]),pre+pad(r[1]))};
+ const done=sum(pre+'01',pre+'31')/60,td=dayMin(TD())/60,bf=done-td,left=dim-dn+1,cw=Math.min(4,Math.ceil(dn/7));
+ const daily=Math.max(0,T-bf)/left;
+ const wt=w=>{w=Math.min(w,cw);let d=0;for(let i=1;i<w;i++)d+=ws(i)/60;return Math.max(0,T-d)/(5-w)};
+ const plan=T/dim,exp=plan*dn,gap=exp-done,pct=T?Math.round(done/T*100):0,avg=dn?done/dn:0,rest=dim-dn,need=rest>0?Math.max(0,T-done)/rest:Math.max(0,T-done);
+ const st=!T?'<div class="stat warn">Set your monthly target above to unlock your daily and weekly plan.</div>'
+  :done>=T?'<div class="stat ok">Target reached 🎉 Anything extra is a bonus.</div>'
+  :gap>0.1?`<div class="stat bad">You are BEHIND by ${fmt(gap)} hrs. Your average is ${fmt(avg)} hr/day (plan: ${fmt(plan)}). Write ${fmt(need)} hrs/day to catch up.</div>`
+  :gap<-0.1?`<div class="stat ok">You are AHEAD by ${fmt(-gap)} hrs 🚀 Average ${fmt(avg)} hr/day. Even ${fmt(need)} hrs/day reaches your target.</div>`
+  :`<div class="stat ok">You are ON TRACK 🔥 Average ${fmt(avg)} hr/day. Keep writing ${fmt(plan)} hrs/day.</div>`;
+ return `<h2>${n.toLocaleString('en',{month:'long'})} ${y}</h2>
+ <div class="card"><div class="mu">Monthly target (hours)</div><div class="row"><input id="tg" type="number" min="0" step="0.5" inputmode="decimal" value="${T||''}" placeholder="e.g. 60" style="margin:0"><button class="btn" onclick="setT()">Save</button></div></div>
+ <div class="card"><div class="mu">Month progress</div><div class="big">${fmt(done)} <span>/ ${fmt(T)} hrs · ${pct}%</span></div>${P(done,T)}</div>
+ ${st}
+ <div class="g2"><div class="card"><div class="mu">Today</div><div class="mid">${fmt(td)} <span>/ ${fmt(daily)} hr</span></div>${P(td,daily)}</div>
+ <div class="card"><div class="mu">This week (Week ${cw})</div><div class="mid">${fmt(ws(cw)/60)} <span>/ ${fmt(wt(cw))} hr</span></div>${P(ws(cw)/60,wt(cw))}</div></div>
+ <div class="card"><div class="mu">🔥 Streak</div><div class="big">${streak()} <span>days in a row</span></div></div>
+ <div class="card"><b>Weekly breakdown</b>${[1,2,3,4].map(w=>{const d=ws(w)/60,t=wt(w),r=rg(w);return `<div class="row" style="margin:14px 0 0"><span>Week ${w} <span class="mu">days ${r[0]}–${r[1]}</span>${w===cw?'<span class="tag">now</span>':''}</span><b>${fmt(d)} / ${fmt(t)} hrs</b></div>${P(d,t)}`}).join('')}</div>`}
+
+/* ---------- MY BEATS ---------- */
+function openB(id){bid=id;sec='raw';render();scrollTo(0,0)}
+function beats(){
+ const L=S.beats.slice().sort((a,b)=>b.added.localeCompare(a.added));
+ return `<div class="row"><h2>My Beats</h2><button class="btn" onclick="beatM()">+ Add Beat</button></div>`+(L.map(b=>{
+  const s=bS(b.id),c=s.ch.filter(x=>x.done).length,v=s.vs.filter(x=>x.done).length,p=s.p.length?Math.round(s.p.filter(x=>x.done).length/s.p.length*100):0;
+  return `<div class="card beat" onclick="openB('${b.id}')">${b.audio?`<button class="play" data-play="${b.audio}" onclick="event.stopPropagation();play('${b.audio}')" aria-label="Play beat">▶</button>`:'<div class="play" style="background:var(--card2);display:grid;place-items:center">🎵</div>'}
+  <div><b>${esc(b.name)}</b><span class="tag">${esc(b.status||'Idea')}</span><div class="mu">⏱ ${fmt(s.min/60)} hr · ${s.n} sessions</div><div class="mu">Chorus ${c}/${s.ch.length} · Verse ${v}/${s.vs.length}</div></div><div class="pct pc">${s.p.length?p+'%':'—'}<small>${s.p.filter(x=>x.done).length} of ${s.p.length} sections done</small></div>${P(p,100)}</div>`}).join('')||'<div class="card mu">No beats yet. Tap “+ Add Beat”, upload an mp3 or wav, and start writing.</div>')}
+function beatM(id,pre){const b=Object.assign({name:'',tag:'',added:TD(),by:'',link:'',lic:'',credit:'',status:'Idea',bpm:'',shot:''},S.beats.find(x=>x.id===id)||pre||{});
+ modal(`<h3>${id?'Edit':'Add'} beat</h3><form onsubmit="saveB(event,'${id||''}')">
+ <label>Beat name</label><input name="name" required value="${esc(b.name)}" placeholder="e.g. Midnight Trap">
+ <label>Beat audio (mp3 or wav)${b.audio?' · choose a file to replace':''}</label><input type="file" name="file" accept="audio/*,.mp3,.wav">
+ <label>YouTube screenshot (optional)</label><input type="file" name="shot" accept="image/*">
+ <label>YouTube link (optional)</label><input name="link" value="${esc(b.link)}" placeholder="Paste the video link">
+ <details ${id&&(b.by||b.lic||b.bpm)?'open':''} style="margin-bottom:12px"><summary class="mu" style="padding:6px 0;cursor:pointer">More details</summary>
+ <label>Mood / tag</label><input name="tag" value="${esc(b.tag)}" placeholder="Sad, Hype, Love">
+ <label>Status</label><select name="status">${['Idea','Writing','Recorded','Finished'].map(x=>`<option${b.status===x?' selected':''}>${x}</option>`).join('')}</select>
+ <label>Producer</label><input name="by" value="${esc(b.by)}" placeholder="Who made the beat">
+ <label>Licence</label><select name="lic">${['','Free (non-profit)','Leased','Exclusive','Not sure'].map(x=>`<option value="${x}"${b.lic===x?' selected':''}>${x||'— choose —'}</option>`).join('')}</select>
+ <label>Credit line</label><input name="credit" value="${esc(b.credit)}" placeholder="prod. by …">
+ <label>BPM</label><input name="bpm" type="number" inputmode="numeric" value="${esc(b.bpm)}">
+ <label>Date added</label><input type="date" name="added" required value="${b.added}"></details>
+ <button class="btn wide">Save beat</button></form>`)}
+async function saveB(ev,id){ev.preventDefault();ev.target.querySelector('.btn').disabled=true;const f=new FormData(ev.target),b=S.beats.find(x=>x.id===id)||{id:uid(),audio:'',shot:''};
+ Object.assign(b,{name:f.get('name').trim(),tag:(f.get('tag')||'').trim(),added:f.get('added'),by:(f.get('by')||'').trim(),link:(f.get('link')||'').trim(),lic:f.get('lic')||'',credit:(f.get('credit')||'').trim(),status:f.get('status')||'Idea',bpm:f.get('bpm')||''});
+ b.audio=await att(f.get('file'),b.audio,'beats');b.shot=await att(f.get('shot'),b.shot,'photos');
+ if(!id)S.beats.push(b);save();closeM();render()}
+function delB1(){const b=S.beats.find(x=>x.id===bid),s=bS(bid),n=S.raws.filter(r=>r.beat===bid).length+s.p.length;
+ modal(`<h3>Delete “${esc(b.name)}”?</h3><p class="mu" style="margin:8px 0 16px">This erases the beat, ${n} writing entr${n===1?'y':'ies'}, and every recording inside it. This cannot be undone.</p><div class="row"><button class="ghost" onclick="closeM()">Keep it</button><button class="btn" style="background:#ef4444;color:#fff" onclick="delB2()">Continue</button></div>`)}
+function delB2(){const b=S.beats.find(x=>x.id===bid);
+ modal(`<h3>Are you really sure?</h3><p class="mu" style="margin:8px 0 12px">Type the beat name <b>${esc(b.name)}</b> to confirm.</p><input id="dn" placeholder="Beat name" autocomplete="off"><div class="row"><button class="ghost" onclick="closeM()">Cancel</button><button class="btn" style="background:#ef4444;color:#fff" onclick="if($('#dn').value.trim().toLowerCase()==='${esc(b.name).toLowerCase().replace(/'/g,"\\'")}'){closeM();delB()}else toast('Name does not match')">Delete forever</button></div>`)}
+function delB(){stopBeat();const b=S.beats.find(x=>x.id===bid);bdel(b.audio);bdel(b.shot);S.frees.filter(f=>f.beat===bid).forEach(f=>bdel(f.audio));S.frees=S.frees.filter(f=>f.beat!==bid);S.raws.filter(r=>r.beat===bid).forEach(r=>{bdel(r.photo);(r.clips||[]).forEach(c=>bdel(c.id))});S.parts.filter(p=>p.beat===bid).forEach(p=>(p.clips||[]).forEach(c=>bdel(c.id)));
+ S.raws=S.raws.filter(r=>r.beat!==bid);S.parts=S.parts.filter(p=>p.beat!==bid);S.sessions.forEach(s=>{if(s.beat===bid)s.beat=''});S.beats=S.beats.filter(x=>x.id!==bid);bid=null;save();render()}
+function beatDetail(){
+ const b=S.beats.find(x=>x.id===bid);if(!b){bid=null;return beats()}
+ const s=bS(bid),c=s.ch.filter(x=>x.done).length,v=s.vs.filter(x=>x.done).length;
+ return `<div class="row"><button class="ghost" onclick="bid=null;render()">‹ All beats</button><span><button class="ic" onclick="beatM('${bid}')" aria-label="Edit beat">✎</button></span></div>
+ <div class="card"><h2>${esc(b.name)}${b.tag?`<span class="tag">${esc(b.tag)}</span>`:''}</h2><div class="mu">Added ${fd(b.added)}${b.bpm?' · '+esc(b.bpm)+' BPM':''}${b.by?' · prod. '+esc(b.by):''}${b.lic?' · '+esc(b.lic):''}</div>${b.link?`<a class="ghost" style="margin-top:8px" href="${esc(b.link)}" target="_blank" rel="noopener">▶ Open on YouTube</a>`:''}${b.shot?`<img class="ph" data-b="${b.shot}" alt="Screenshot">`:''}${b.audio?`<div class="row" style="margin:12px 0 0"><button class="play" data-play="${b.audio}" onclick="play('${b.audio}')" aria-label="Play beat">▶</button><span class="mu" style="flex:1">Beat keeps playing while you write. Press ⏹ to stop.</span><button class="ic" onclick="stopBeat()" aria-label="Stop beat">⏹</button></div>`:''}
+ <div class="g2" style="margin-top:16px"><div><div class="mid">${fmt(s.min/60)}</div><div class="mu">hrs on this beat</div></div><div><div class="mid">${s.n}</div><div class="mu">sessions</div></div><div><div class="mid">${c}</div><div class="mu">choruses completed</div></div><div><div class="mid">${v}</div><div class="mu">verses completed</div></div></div></div>
+ ${W&&W.beat===bid?`<div class="stat ok" style="text-align:center">⏱ Timer is running for this beat</div>`:`<button class="btn wide" onclick="wStart('${bid}')">▶ Start working on this beat</button>`}
+ <div class="more" style="margin:0"><button onclick="dayM(TD(),'','${bid}')">Add time by hand</button></div>
+ <div class="seg"><button class="${sec==='raw'?'on':''}" onclick="sec='raw';render()">✍ Raw</button><button class="${sec==='fin'?'on':''}" onclick="sec='fin';render()">🎤 Verses</button><button class="${sec==='free'?'on':''}" onclick="sec='free';render()">🔥 Freestyle</button></div>
+ ${sec==='raw'?raw():sec==='fin'?fin():free()}
+ <div class="more"><button onclick="delB1()">Delete this beat…</button></div>`}
+
+/* raw writing + chorus/verse lists (tap = full-screen editor) */
+function raw(){const L=S.raws.filter(r=>r.beat===bid).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<button class="btn wide" style="margin-top:0" onclick="rawNew()">+ Add raw entry</button>`+(L.map(r=>`<div class="card" style="cursor:pointer" onclick="edOpen('raw','${r.id}')"><div class="row" style="margin:0"><b>${fd(r.date)}</b><span class="mu">${r.photo?'📷 ':''}${(r.clips||[]).length?'🎤 '+r.clips.length:''}</span></div>${r.text?`<p class="txt pv">${esc(r.text)}</p>`:'<p class="mu" style="margin-top:6px">Empty · tap to write</p>'}</div>`).join('')||'<div class="card mu">No raw entries yet. Tap “+ Add raw entry” to write lines, add a notebook photo, or record a melody.</div>')}
+function rawNew(){const r={id:uid(),beat:bid,date:TD(),text:'',photo:'',mel:'',clips:[]};S.raws.push(r);save();edOpen('raw',r.id)}
+function fin(){const L=S.parts.filter(p=>p.beat===bid).sort((a,b)=>a.type===b.type?a.n-b.n:a.type==='Chorus'?-1:1);
+ return `<div class="g2" style="margin-bottom:12px"><button class="btn" onclick="addP('Chorus')">+ Add Chorus</button><button class="btn alt" onclick="addP('Verse')">+ Add Verse</button></div>`+(L.map(p=>{const n=(p.clips||[]).length;return `<div class="card part${p.done?' dn':''}" style="cursor:pointer" onclick="edOpen('part','${p.id}')"><div class="row" style="margin:0"><b style="font-size:18px">${esc(p.title)}</b><button class="pill${p.done?' on':''}" onclick="event.stopPropagation();togP('${p.id}')">${p.done?'✓ Completed':'Draft'}</button></div>${p.lyrics?`<p class="txt pv">${esc(p.lyrics)}</p>`:'<p class="mu" style="margin-top:6px">Empty · tap to write</p>'}<div class="mu" style="margin-top:6px">${n?'🎤 '+n+(n>1?' melodies':' melody'):'No melody yet'}</div></div>`}).join('')||'<div class="card mu">Add choruses and verses in any order. Chorus 3 can come before Verse 1.</div>')}
+function addP(type){const n=Math.max(0,...S.parts.filter(p=>p.beat===bid&&p.type===type).map(p=>p.n))+1,p={id:uid(),beat:bid,type,n,title:type+' '+n,lyrics:'',done:false,aud:'',clips:[]};S.parts.push(p);save();edOpen('part',p.id)}
+function togP(id){const p=S.parts.find(x=>x.id===id);p.done=!p.done;save();render()}
+
+
+/* ---------- PUNCHLINE VAULT + IDEAS (one simple page) ---------- */
+let vq='',vt='all';
+const vKey=t=>t.trim().toLowerCase();
+function vAdd(t,beat,src){t=t.trim();if(!t||S.vault.some(v=>vKey(v.t)===vKey(t)))return;S.vault.push({id:uid(),t,beat:beat||'',src:src||'',date:TD(),tag:''})}
+function vDrop(t){S.vault=S.vault.filter(v=>vKey(v.t)!==vKey(t))}
+function vaultView(){
+ let L=S.vault.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ if(vt!=='all')L=L.filter(v=>v.tag===vt);
+ if(vq)L=L.filter(v=>(v.t+' '+(v.tag||'')+' '+bn(v.beat)).toLowerCase().includes(vq.toLowerCase()));
+ const old=S.vault.length?S.vault[Math.floor(Date.now()/864e5)%S.vault.length]:null;
+ return `<div class="row"><h2>⭐ Punchline vault</h2></div>
+ ${old?`<div class="card"><div class="mu">A line from your past</div><div style="font-size:20px;margin-top:6px">“${esc(old.t)}”</div><div class="mu" style="margin-top:6px">${old.beat?esc(bn(old.beat))+' · ':''}${fd(old.date)}</div></div>`:''}
+ <input placeholder="🔍 Search your lines" value="${esc(vq)}" oninput="vq=this.value;vFilter()">
+ <div class="chips" style="margin-top:0">${['all','Punchline','Hook','Metaphor','Keep'].map(x=>`<button class="chip" style="${vt===x?'background:var(--g2)':''}" onclick="vt='${x}';render()">${x==='all'?'All':x}</button>`).join('')}</div>
+ <div id="vl">${vList(L)}</div>
+ <button class="btn wide" onclick="vNew()">+ Add a line or idea</button>`}
+function vList(L){return L.map(v=>`<div class="card"><div style="font-size:18px">${esc(v.t)}</div><div class="row" style="margin:8px 0 0"><span class="mu">${v.beat?esc(bn(v.beat))+' · ':''}${esc(v.src||'')} ${v.tag?'<span class="tag">'+esc(v.tag)+'</span>':''}</span><span><button class="ic" onclick="vEdit('${v.id}')" aria-label="Edit">✎</button> <button class="ic" onclick="ask('Remove this line?',()=>{S.vault=S.vault.filter(x=>x.id!=='${v.id}');save();render()})" aria-label="Remove">✕</button></span></div></div>`).join('')||'<div class="card mu">No lines yet. Star a line in a freestyle, or tap “+ Add a line or idea”.</div>'}
+function vFilter(){let L=S.vault.slice().sort((a,b)=>b.date.localeCompare(a.date));if(vt!=='all')L=L.filter(v=>v.tag===vt);if(vq)L=L.filter(v=>(v.t+' '+bn(v.beat)).toLowerCase().includes(vq.toLowerCase()));$('#vl').innerHTML=vList(L)}
+function vNew(){vEdit('')}
+function vEdit(id){const v=S.vault.find(x=>x.id===id)||{t:'',tag:'',beat:''};
+ modal(`<h3>${id?'Edit line':'New line or idea'}</h3><form onsubmit="vSave(event,'${id}')"><label>Line</label><textarea name="t" rows="3" required>${esc(v.t)}</textarea><label>Tag</label><select name="tag">${['','Punchline','Hook','Metaphor','Keep'].map(x=>`<option value="${x}"${v.tag===x?' selected':''}>${x||'— none —'}</option>`).join('')}</select><label>Beat (optional)</label><select name="beat">${bopts(v.beat)}</select><button class="btn wide">Save</button></form>`)}
+function vSave(ev,id){ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));if(id){Object.assign(S.vault.find(x=>x.id===id),{t:f.t.trim(),tag:f.tag,beat:f.beat})}else S.vault.push({id:uid(),t:f.t.trim(),tag:f.tag,beat:f.beat,src:'Idea',date:TD()});save();closeM();render()}
+/* star any line of a verse / raw entry from the lines view */
+function starLine(i){const o=cur(),t=(lns(o)[i]||'').trim();if(!t)return;if(S.vault.some(v=>vKey(v.t)===vKey(t))){vDrop(t);toast('Removed from vault')}else{vAdd(t,o.beat,E.kind==='part'?o.title:'Raw');toast('Saved to Punchline vault ⭐')}save();edRender()}
+const isStar=t=>S.vault.some(v=>vKey(v.t)===vKey(t));
+
+/* ---------- FULL-SCREEN WRITING EDITOR ---------- */
+const E={rh:true,kind:'',id:'',mode:'write',rec:null,pend:null,pick:null,withBeat:false,ti:0,t0:0,cancel:false};
+const cur=()=>(E.kind==='raw'?S.raws:S.parts).find(x=>x.id===E.id);
+const tx=o=>(E.kind==='raw'?o.text:o.lyrics)||'';
+const lns=o=>tx(o).split('\n');
+const mm=s=>Math.floor(s/60)+':'+pad(s%60);
+function syl(w){w=w.toLowerCase().replace(/[^a-z]/g,'');if(!w)return 0;if(w.length<=3)return 1;w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=w.match(/[aeiouy]{1,2}/g);return m?m.length:1}
+const sylLine=t=>(t.match(/[A-Za-z']+/g)||[]).reduce((a,w)=>a+syl(w),0);
+/* rhyme colours: words that end with the same sound share a colour (spelling-based, approximate) */
+const RDICT={do:'u',to:'u',who:'u',two:'u',too:'u',you:'u',through:'u',blue:'u',i:'y',eye:'y',my:'y',by:'y',why:'y',lose:'uz',choose:'uz',shoes:'uz',news:'uz',blues:'uz'};
+const RSTOP=new Set('a an the and but or of in on at is it its was were are am as had has have did does be been that this with for from not no so if'.split(' '));
+const RCOL=['#60a5fa','#facc15','#4ade80','#22d3ee','#a78bfa','#f87171','#fb923c','#f472b6'];
+function rkey(w){const q=w.toLowerCase();if(/'(s|m|re|ll|d|ve|t)$/.test(q))return'';w=q.replace(/[^a-z]/g,'');if(RDICT[w])return RDICT[w];if(w.length<2||RSTOP.has(w))return'';
+ if(w.length>4)w=w.replace(/(ed|es)$/,'');else if(w.length>3)w=w.replace(/s$/,'');if(w.length>3)w=w.replace(/([^aeiou])e$/,'$1');
+ w=w.replace(/tch$/,'ch').replace(/ck$/,'k');const m=w.match(/[aeiouy]+[^aeiouy]*$/);if(!m)return'';let r=m[0];
+ r=r.replace(/^(ee|ea|ie|ei)/,'e').replace(/^(ay|ai|ey)/,'a').replace(/^(oo|ou|ue|ew)/,'u').replace(/^(igh|y)$/,'y').replace(/^igh/,'y');return r}
+function rmap(L){const c={},ord=[];L.join(' ').replace(/[A-Za-z']+/g,w=>{const k=rkey(w);if(k){if(!c[k]){c[k]=0;ord.push(k)}c[k]++}});
+ const top=ord.filter(k=>c[k]>1).sort((a,b)=>c[b]-c[a]||ord.indexOf(a)-ord.indexOf(b)).slice(0,RCOL.length),m={};top.forEach((k,i)=>m[k]=RCOL[i]);return m}
+const rhy=(t,m)=>t.split(/([A-Za-z']+)/).map((s,i)=>{if(i%2===0)return esc(s);const c=m[rkey(s)];return c?`<span style="color:${c}">${esc(s)}</span>`:esc(s)}).join('');
+function mig(){let ch=0;S.raws.forEach(r=>{if(!r.clips)r.clips=[];if(r.mel){r.clips.push({id:r.mel,line:-1,text:'',dur:0});r.mel='';ch=1}});S.parts.forEach(p=>{if(!p.clips)p.clips=[];if(p.aud){p.clips.push({id:p.aud,line:-1,text:'',dur:0});p.aud='';ch=1}});if(ch)persist()}
+/* where a melody sits: same line index if its text still matches, else follow the text, else clamp */
+function cpos(o,c){const L=lns(o),t=(c.text||'').trim();if(c.line<0||!L.length)return -1;if(L[c.line]!==undefined&&(!t||L[c.line].trim()===t))return c.line;const i=t?L.findIndex(x=>x.trim()===t):-1;return i>=0?i:Math.min(c.line,L.length-1)}
+const pbtn=c=>`<button class="play sm" data-play="${c.id}" onclick="play('${c.id}')" aria-label="Play melody">▶</button>`;
+
+function edOpen(kind,id){document.body.classList.add('ed-open');E.kind=kind;E.id=id;E.pend=E.pick=null;const o=cur();E.mode=tx(o).trim()?'lines':'write';$('#ed').classList.add('on');document.body.style.overflow='hidden';edRender()}
+function edShut(){$('#ed').classList.remove('on');$('#ed').innerHTML='';document.body.style.overflow='';document.body.classList.remove('ed-open')}
+function edClose(){if(E.rec||E.pend){toast('Finish or discard the recording first');return}
+ const o=cur();if(o&&!tx(o).trim()&&!(o.clips||[]).length&&!o.photo&&(E.kind==='raw'||/^(Chorus|Verse) \d+$/.test(o.title))){if(E.kind==='raw')S.raws=S.raws.filter(x=>x.id!==o.id);else S.parts=S.parts.filter(x=>x.id!==o.id);save()}
+ edShut();render()}
+function edDel(){const o=cur();if(!o)return;bdel(o.photo);(o.clips||[]).forEach(c=>bdel(c.id));if(E.kind==='raw')S.raws=S.raws.filter(x=>x.id!==o.id);else S.parts=S.parts.filter(x=>x.id!==o.id);save();edShut();render()}
+function edIn(v){const o=cur();if(E.kind==='raw')o.text=v;else o.lyrics=v;save()}
+function edTitle(v){cur().title=v;save()}
+function edDate(v){if(v){cur().date=v;save()}}
+function edTog(){const o=cur();o.done=!o.done;save();edRender()}
+async function edPhoto(inp){const o=cur();o.photo=await att(inp.files[0],o.photo,'photos');save();edRender()}
+function edPhotoDel(){const o=cur();bdel(o.photo);o.photo='';save();edRender()}
+function edClipDel(id){const o=cur();bdel(id);o.clips=o.clips.filter(c=>c.id!==id);save();edRender()}
+
+function linesView(o,L,clips){
+ const RM=E.rh?rmap(L):{},gen=clips.filter(c=>cpos(o,c)<0);
+ let h=`<h2 style="text-align:center;margin:6px 0 10px">${esc(E.kind==='part'?o.title:fd(o.date))}</h2><div style="text-align:center;margin-bottom:14px"><button class="ghost" onclick="E.rh=!E.rh;edRender()">🌈 Rhyme colours: ${E.rh?'on':'off'}</button></div>`;
+ if(gen.length)h+=`<div class="ln"><span class="sy"></span><span class="lt mu">General melody</span><span class="cl">${gen.map(pbtn).join('')}</span></div><div class="gap"></div>`;
+ h+=L.map((t,i)=>t.trim()?`<div class="ln"><span class="sy">${sylLine(t)||''}</span><span class="lt">${rhy(t,RM)}</span><span class="cl">${clips.filter(c=>cpos(o,c)===i).map(pbtn).join('')}<button class="ic" style="width:34px;height:34px;flex:none" onclick="starLine(${i})" aria-label="Star line">${isStar(t)?'⭐':'☆'}</button></span></div>`:'<div class="gap"></div>').join('');
+ if(!tx(o).trim())h+='<div class="card mu">No lyrics yet. Switch to ✏️ Write to type them, then come back here to attach melodies line by line.</div>';
+ if(E.kind==='raw'&&o.photo)h+=`<img class="ph" data-b="${o.photo}" alt="Notebook photo">`;
+ if(clips.length)h+=`<div class="card" style="margin-top:22px"><b>🎤 Melodies (${clips.length})</b>${clips.map(c=>{const p=cpos(o,c),t=p<0?'General melody':(L[p]||'').trim();return `<div class="item">${pbtn(c)}<div><b>${esc(t.length>34?t.slice(0,34)+'…':t)}</b><div class="mu">${c.dur?mm(c.dur):''}</div></div><button class="ic" onclick="E.pick='${c.id}';edRender()" aria-label="Move to another line">↔</button><button class="ic" onclick="ask('Delete this melody?',()=>edClipDel('${c.id}'))" aria-label="Delete melody">✕</button></div>`}).join('')}</div>`;
+ return h}
+function pickView(o,L){
+ const c=E.pend?null:(o.clips||[]).find(x=>x.id===E.pick);
+ return `<h3 style="margin:0 0 10px">Attach this melody to which line?</h3>${E.pend?`<audio controls src="${E.pend.url}"></audio>`:c?pbtn(c):''}
+ <div class="mu" style="margin:12px 0">Tap the line where this melody belongs. A ▶ button will appear next to it.</div>
+ <button class="ghost" style="width:100%;text-align:left;margin-bottom:10px" onclick="edAttach(-1)">🎵 General (not tied to a line)</button>
+ ${L.map((t,i)=>t.trim()?`<button class="pk" onclick="edAttach(${i})"><span class="sy">${sylLine(t)||''}</span><span class="lt">${esc(t)}</span></button>`:'<div class="gap"></div>').join('')}
+ <div class="row" style="margin-top:16px">${E.pend?'<button class="ghost" onclick="edRetry()">🔁 Re-record</button><button class="ghost" onclick="edDrop()">Discard</button>':'<button class="ghost" onclick="E.pick=null;edRender()">Cancel</button>'}</div>`}
+function edBeat(o){const b=S.beats.find(x=>x.id===o.beat);return b&&b.audio?`<div class="row" style="margin:0 0 12px"><button class="play sm" data-play="${b.audio}" onclick="play('${b.audio}')" aria-label="Play beat">▶</button><span class="mu" style="flex:1">🎵 ${esc(b.name)}</span><button class="ic" onclick="stopBeat()" aria-label="Stop beat">⏹</button></div>`:''}
+function edRender(){
+ const o=cur(),el=$('#ed');if(!o){edShut();return}
+ const part=E.kind==='part',L=lns(o),clips=o.clips||[],pk=E.pend||E.pick;
+ let h=`<div class="eh"><button class="ghost" onclick="edClose()">‹ Back</button>`+(part?`<input class="ti" value="${esc(o.title)}" oninput="edTitle(this.value)" aria-label="Title" style="margin:0;padding:10px"><button class="pill${o.done?' on':''}" onclick="edTog()">${o.done?'✓ Done':'Draft'}</button>`:`<input type="date" value="${o.date}" onchange="edDate(this.value)" aria-label="Date" style="margin:0;padding:10px;flex:1">`)+`<button class="ic" onclick="ask('Delete this ${part?'section':'entry'} and its melodies?',edDel)" aria-label="Delete">🗑</button></div>`;
+ if(!pk)h+=`<div class="seg" style="margin:10px 14px 0"><button class="${E.mode==='write'?'on':''}" onclick="E.mode='write';edRender()">✏️ Write</button><button class="${E.mode==='lines'?'on':''}" onclick="E.mode='lines';edRender()">🎧 Lines &amp; melodies</button></div>`;
+ let b;
+ if(pk)b=pickView(o,L);
+ else if(E.mode==='write')b=`<textarea id="edt" placeholder="${part?'Write the lyrics line by line':'Type your raw lines, hooks and ideas'}" oninput="edIn(this.value)">\n${esc(tx(o))}</textarea>`+(part?'':`<div class="card"><label>📷 Notebook photo</label>${o.photo?`<img class="ph" data-b="${o.photo}" alt="Notebook photo">`:''}<div class="pick"><label>📷 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="edPhoto(this)"></label><label>🖼 Gallery<input type="file" accept="image/*" hidden onchange="edPhoto(this)"></label></div>${o.photo?'<button class="ghost" onclick="edPhotoDel()">Remove photo</button>':''}</div>`);
+ else b=linesView(o,L,clips);
+ let f='';
+ if(E.rec)f=`<div class="ef"><div class="row" style="margin:0"><span class="rd"></span><b id="rt" style="font-size:20px">${mm(Math.round((Date.now()-E.t0)/1000))}</b><span class="mu" style="flex:1">Recording…</span><button class="btn" style="background:#ef4444;color:#fff" onclick="recStop()">⏹ Stop</button><button class="ghost" onclick="recCancel()">✕</button></div></div>`;
+ else if(!pk){const bo=S.beats.find(x=>x.id===o.beat);f=`<div class="ef">${bo&&bo.audio?`<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><input type="checkbox" style="width:auto;margin:0" ${E.withBeat?'checked':''} onchange="E.withBeat=this.checked"> Play the beat while recording (use earphones)</label>`:''}<button class="btn wide" style="margin:0" onclick="recStart()">🎙 Add melody</button></div>`}
+ el.innerHTML=h+`<div class="eb">${pk?'':edBeat(o)}${b}</div>`+f;
+ hydrate();mark();
+ if(!pk&&!E.rec&&E.mode==='write'&&!tx(o)){const t=$('#edt');t&&t.focus()}}
+
+/* ----- voice recorder ----- */
+async function recStart(){
+ const o=cur();if(!o)return;
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording is not supported in this browser');return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}catch(e){toast('Microphone blocked. Allow mic access (the app must be opened from an https:// link)');return}
+ const bo=S.beats.find(x=>x.id===o.beat),bu=E.withBeat&&bo&&bo.audio?await url(bo.audio):'';
+ const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'',ch=[],mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);
+ mr.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(E.ti);if(!E.keepBeat)A.pause();E.rec=null;
+  if(E.cancel){E.cancel=false;edRender();return}
+  const type=(mr.mimeType||mt||'audio/webm').split(';')[0],ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm',f=new File(ch,'melody-'+Date.now()+'.'+ext,{type});
+  E.pend={file:f,url:URL.createObjectURL(f),dur:Math.round((Date.now()-E.t0)/1000)};edRender()};
+ E.keepBeat=!A.paused||!!bu;mr.start();E.rec=mr;E.t0=Date.now();E.mode='lines';
+ if(bu&&A.paused){pid=bo.audio;A.src=bu;A.currentTime=0;A.play().catch(()=>{})}
+ E.ti=setInterval(()=>{const e=$('#rt');if(e)e.textContent=mm(Math.round((Date.now()-E.t0)/1000))},250);edRender()}
+function recStop(){if(E.rec&&E.rec.state!=='inactive')E.rec.stop()}
+function recCancel(){E.cancel=true;recStop()}
+function edRetry(){if(E.pend)URL.revokeObjectURL(E.pend.url);E.pend=null;recStart()}
+function edDrop(){if(E.pend)URL.revokeObjectURL(E.pend.url);E.pend=null;edRender()}
+async function edAttach(i){
+ const o=cur(),L=lns(o),t=i>=0?(L[i]||''):'';
+ if(E.pend){const id=await att(E.pend.file,'',E.kind==='raw'?'melodies':'parts');if(!id)return;(o.clips=o.clips||[]).push({id,line:i,text:t,dur:E.pend.dur});URL.revokeObjectURL(E.pend.url);E.pend=null;toast(i>=0?'Melody attached to that line ✓':'Saved as general melody ✓')}
+ else{const c=(o.clips||[]).find(x=>x.id===E.pick);if(c){c.line=i;c.text=t}E.pick=null;toast('Moved ✓')}
+ E.mode='lines';save();edRender()}
+
+
+/* ---------- FREESTYLE: record over the beat, live words, karaoke playback ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const F={id:'',rec:null,sr:null,t0:0,lines:[],interim:'',ti:0,ph:'idle',gapMs:1400,lang:'en-IN',play:null,nudge:0,raf:0};
+function free(){const L=S.frees.filter(f=>f.beat===bid).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ return `<button class="btn wide" style="margin-top:0" onclick="frStart()">🔥 Start freestyle</button>`+(L.map(f=>`<div class="card" style="cursor:pointer" onclick="frOpen('${f.id}')"><div class="row" style="margin:0"><b>${esc(f.title||fd(f.date))}</b><span class="mu">${mm(f.dur||0)} · ${(f.lines||[]).length} lines</span></div><p class="txt pv">${esc((f.lines||[]).map(x=>x.t).join('\n')||'No words captured')}</p></div>`).join('')||'<div class="card mu">Tap “Start freestyle”, put on earphones, rap over the beat, and your words appear as you speak.</div>')}
+function frStart(){const bo=S.beats.find(x=>x.id===bid);F.id='';F.lines=[];F.interim='';F.ph='ready';F.beatId=bid;F.withBeat=!!(bo&&bo.audio);frShell()}
+function frShell(){document.body.classList.add('ed-open');$('#ed').classList.add('on');document.body.style.overflow='hidden';frDraw()}
+function frClose(){if(F.ph==='rec'){toast('Stop the recording first');return}if(F.pend&&!confirm('Discard this unsaved freestyle?'))return;frCleanup();F.ph='idle';edShut();render()}
+function frCleanup(){cancelAnimationFrame(F.raf);if(F.pend){try{URL.revokeObjectURL(F.pend.url)}catch(e){}F.pend=null}if(F.play){F.play.pause();F.play=null}}
+function frDraw(){
+ const el=$('#ed'),f=F.id?S.frees.find(x=>x.id===F.id):null,bo=S.beats.find(x=>x.id===(f?f.beat:F.beatId));
+ let h=`<div class="eh"><button class="ghost" onclick="frClose()">‹ Back</button><b style="flex:1;text-align:center">🔥 Freestyle${bo?' · '+esc(bo.name):''}</b><span style="width:60px"></span></div><div class="eb">`;
+ if(F.ph==='ready'){
+  h+=`<div class="card"><b>Before you start</b><p class="mu" style="margin:6px 0 10px">Wear earphones so the beat does not leak into your voice.</p>
+  ${bo&&bo.audio?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto;margin:0" ${F.withBeat?'checked':''} onchange="F.withBeat=this.checked"> Play the beat while I record</label>`:'<p class="mu">This beat has no audio attached.</p>'}
+  <label style="margin-top:12px;display:block">Language for live words</label><select onchange="F.lang=this.value"><option value="en-IN"${F.lang==='en-IN'?' selected':''}>English (India)</option><option value="en-US"${F.lang==='en-US'?' selected':''}>English (US)</option><option value="hi-IN"${F.lang==='hi-IN'?' selected':''}>Hindi</option><option value="kn-IN"${F.lang==='kn-IN'?' selected':''}>Kannada</option><option value="ta-IN"${F.lang==='ta-IN'?' selected':''}>Tamil</option><option value="te-IN"${F.lang==='te-IN'?' selected':''}>Telugu</option></select>
+  ${SR?'':'<p class="mu" style="color:var(--y)">Live words are not supported in this browser. You can still record, and type the words after.</p>'}</div>
+  <button class="btn wide" onclick="frRec()">🎙 Start recording</button>`}
+ else if(F.ph==='rec'){
+  h+=`<div class="row" style="justify-content:center"><span class="rd"></span><b id="frt" style="font-size:28px">${mm(Math.round((Date.now()-F.t0)/1000))}</b></div><div id="frl" class="card" style="min-height:40vh">${frLines()}</div>
+  <button class="btn wide" style="background:#ef4444;color:#fff" onclick="frStop()">⏹ Stop</button>`}
+ else if(F.ph==='review'){
+  h+=`<div class="card"><b>Review your freestyle</b><p class="mu" style="margin:4px 0 10px">Fix any wrong words. Tap ⭐ on the lines you love.</p>${F.pend?`<audio controls src="${F.pend.url}"></audio>`:''}</div>
+  <div id="frr">${F.lines.map((l,i)=>frEdit(l,i)).join('')||'<div class="card mu">No words were captured. Tap “+ Add line” to type them.</div>'}</div>
+  <button class="ghost" style="width:100%;margin:8px 0" onclick="frAdd()">+ Add line</button>
+  <div class="row"><button class="ghost" onclick="frDiscard()">Discard</button><button class="btn" onclick="frSave()">Save freestyle</button></div>`}
+ else if(F.ph==='view'&&f){
+  h+=`<div class="row" style="margin:0 0 8px"><input value="${esc(f.title||'')}" placeholder="Name this freestyle" oninput="f_t('${f.id}',this.value)" style="margin:0"></div>
+  <div class="row" style="justify-content:center;gap:14px"><button class="play" id="frp" onclick="frPlay('${f.id}')" aria-label="Play">▶</button></div>
+  <div class="card" id="frk">${f.lines.map((l,i)=>`<div class="ln" data-l="${i}"><span class="sy">${sylLine(l.t)||''}</span><span class="lt">${(l.t.match(/\S+/g)||[]).map((w,j)=>`<span data-w="${i}-${j}">${esc(w)} </span>`).join('')}</span><button class="ic" style="width:34px;height:34px" onclick="frStar('${f.id}',${i})" aria-label="Star">${l.star?'⭐':'☆'}</button></div>`).join('')||'<span class="mu">No words saved.</span>'}</div>
+  <div class="row"><span class="mu">Highlight timing</span><span><button class="ic" onclick="F.nudge-=0.25;toast('Earlier '+F.nudge+'s')">−</button> <button class="ic" onclick="F.nudge+=0.25;toast('Later '+F.nudge+'s')">+</button></span></div>
+  <div class="mu" style="margin:6px 0">Tap ⭐ to send a line to your Punchline vault.</div>
+  <div class="more"><button onclick="ask('Delete this freestyle?',()=>frDel('${f.id}'))">Delete this freestyle…</button></div>`}
+ el.innerHTML=h+'</div>';hydrate()}
+const f_t=(id,v)=>{const f=S.frees.find(x=>x.id===id);if(f){f.title=v;save()}};
+function frLines(){return F.lines.map(l=>`<div class="ln"><span class="sy">${sylLine(l.t)||''}</span><span class="lt">${esc(l.t)}</span></div>`).join('')+(F.interim?`<div class="ln"><span class="sy"></span><span class="lt mu">${esc(F.interim)}</span></div>`:'')||'<span class="mu">Start rapping… your words will appear here.</span>'}
+function frEdit(l,i){return `<div class="card" style="padding:10px"><div class="row" style="margin:0"><span class="sy" style="padding-top:12px">${sylLine(l.t)||''}</span><input value="${esc(l.t)}" oninput="F.lines[${i}].t=this.value" style="margin:0"><button class="ic" onclick="F.lines[${i}].star=!F.lines[${i}].star;frDraw()" aria-label="Star">${l.star?'⭐':'☆'}</button><button class="ic" onclick="F.lines.splice(${i},1);frDraw()" aria-label="Remove">✕</button></div></div>`}
+function frAdd(){F.lines.push({t:'',s:F.lines.length?F.lines[F.lines.length-1].e:0,e:0,w:[],star:false});frDraw()}
+function frCommit(txt,start,end){txt=txt.trim();if(!txt)return;F.lines.push({t:txt,s:start,e:end,w:[],star:false});F.interim='';const e=$('#frl');if(e)e.innerHTML=frLines()}
+
+async function frRec(){
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording is not supported in this browser');return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}catch(e){toast('Microphone blocked. Allow mic access and open the app from the https:// link');return}
+ const bo=S.beats.find(x=>x.id===F.beatId),mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'',ch=[];
+ const mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);F.mr=mr;F.st=st;
+ mr.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(F.ti);try{F.sr&&F.sr.stop()}catch(e){}F.sr=null;
+  if(F.interim.trim())frCommit(F.interim,F.lastEnd||0,(Date.now()-F.t0)/1000);
+  const type=(mr.mimeType||mt||'audio/webm').split(';')[0],ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm',file=new File(ch,'freestyle-'+Date.now()+'.'+ext,{type});
+  F.dur=Math.round((Date.now()-F.t0)/1000);F.pend={file,url:URL.createObjectURL(file)};F.ph='review';frDraw()};
+ F.lines=[];F.interim='';F.lastEnd=0;F.t0=Date.now();
+ if(F.withBeat&&bo&&bo.audio){const u=await url(bo.audio);if(u){pid=bo.audio;A.src=u;A.currentTime=0;A.play().catch(()=>{})}}
+ mr.start(1000);F.ph='rec';frDraw();
+ F.ti=setInterval(()=>{const e=$('#frt');if(e)e.textContent=mm(Math.round((Date.now()-F.t0)/1000))},300);
+ if(SR){const sr=new SR();F.sr=sr;sr.lang=F.lang;sr.continuous=true;sr.interimResults=true;let lastFinal=0,tmr=0;
+  sr.onresult=ev=>{let it='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i],t=r[0].transcript;if(r.isFinal){const now=(Date.now()-F.t0)/1000;frCommit(t,F.lastEnd||0,now);F.lastEnd=now}else it+=t}F.interim=it;const e=$('#frl');if(e)e.innerHTML=frLines()};
+  sr.onend=()=>{if(F.ph==='rec'&&F.sr===sr){try{sr.start()}catch(e){}}};
+  sr.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Live words blocked on this phone. Recording continues.')};
+  try{sr.start()}catch(e){}}}
+function frStop(){if(F.mr&&F.mr.state!=='inactive')F.mr.stop()}
+function frDiscard(){frCleanup();F.ph='idle';edShut();render()}
+async function frSave(){
+ const lines=F.lines.filter(l=>l.t.trim()).map(l=>({t:l.t.trim(),s:+l.s||0,e:+l.e||0,star:!!l.star}));
+ let aid='';if(F.pend){aid=await att(F.pend.file,'','freestyles');if(!aid){toast('Could not store the recording');return}}
+ const f={id:uid(),beat:F.beatId,date:TD(),title:'',dur:F.dur||0,audio:aid,lines};S.frees.push(f);
+ lines.forEach(l=>{if(l.star)vAdd(l.t,F.beatId,'Freestyle')});
+ save();frCleanup();F.id=f.id;F.ph='view';toast('Freestyle saved ✓');frDraw()}
+function frOpen(id){F.id=id;F.ph='view';F.nudge=0;frShell()}
+function frDel(id){const f=S.frees.find(x=>x.id===id);if(f&&f.audio)bdel(f.audio);S.frees=S.frees.filter(x=>x.id!==id);save();frCleanup();F.ph='idle';edShut();render()}
+function frStar(id,i){const f=S.frees.find(x=>x.id===id),l=f.lines[i];l.star=!l.star;if(l.star)vAdd(l.t,f.beat,'Freestyle');else vDrop(l.t);save();frDraw()}
+/* karaoke playback: each line gets its time window; words are spread across it */
+async function frPlay(id){
+ const f=S.frees.find(x=>x.id===id);if(!f)return;
+ if(F.play&&!F.play.paused){F.play.pause();$('#frp').textContent='▶';return}
+ const u=await url(f.audio);if(!u){toast('Recording not available');return}
+ if(!F.play||F.play.dataset.id!==id){F.play=new Audio(u);F.play.dataset.id=id;F.play.onended=()=>{$('#frp')&&($('#frp').textContent='▶');cancelAnimationFrame(F.raf);$$('#frk .on').forEach(e=>e.classList.remove('on'))}}
+ const b=S.beats.find(x=>x.id===f.beat);if(b&&b.audio&&f.withBeat!==false){/* the saved file already contains the voice only; play the beat alongside, aligned at 0 */const bu=await url(b.audio);if(bu){pid=b.audio;A.src=bu;A.currentTime=0;A.play().catch(()=>{})}}
+ F.play.currentTime=0;F.play.play();$('#frp').textContent='⏸';
+ const tick=()=>{if(!F.play||F.play.paused)return;const t=F.play.currentTime+F.nudge;
+  f.lines.forEach((l,i)=>{const ws=$$(`#frk [data-w^="${i}-"]`),n=ws.length,span=Math.max(.4,(l.e||l.s+2)-l.s);ws.forEach((w,j)=>{const a=l.s+span*j/n,z=l.s+span*(j+1)/n;w.classList.toggle('on',t>=a&&t<z);w.style.color=t>=a&&t<z?'var(--y)':t>=z?'var(--lg)':''})});
+  F.raf=requestAnimationFrame(tick)};tick()}
+
+
+/* ---------- QUICK IDEA CAPTURE + WELCOME BACK + SHARE TARGET ---------- */
+function quick(){modal(`<h3>💡 Quick idea</h3><form onsubmit="qSave(event)"><textarea name="t" rows="4" required placeholder="A line, a hook, anything…" autofocus></textarea><button class="btn wide">Save to vault</button></form>`)}
+function qSave(ev){ev.preventDefault();const t=new FormData(ev.target).get('t');vAdd(t,'', 'Quick idea');save();closeM();toast('Saved ⭐');if(tab==='v')render()}
+function welcome(){const last=S.sessions.filter(s=>s.min>0).map(s=>s.date).sort().pop(),td=new Date(TD()+'T00:00');if(!last||sessionStorage.getItem('sw_wb'))return;
+ const days=Math.round((td-new Date(last+'T00:00'))/864e5);if(days<7)return;sessionStorage.setItem('sw_wb','1');
+ const unf=S.beats.filter(b=>b.status!=='Finished').sort((a,b)=>bS(b.id).min-bS(a.id).min)[0],old=S.vault.length?S.vault[Math.floor(Math.random()*S.vault.length)]:null;
+ modal(`<h3>Welcome back 👋</h3><p class="mu" style="margin:6px 0 12px">Good to see you. Start small, ten minutes is enough.</p>${old?`<div class="card"><div class="mu">A line you wrote</div><div style="font-size:18px;margin-top:4px">“${esc(old.t)}”</div></div>`:''}${unf?`<button class="btn wide" onclick="closeM();tab='b';bid='${unf.id}';render();wStart('${unf.id}')">▶ Continue “${esc(unf.name)}” · start timer</button>`:''}<button class="ghost" style="width:100%" onclick="closeM()">Not now</button>`)}
+(function(){try{const q=new URLSearchParams(location.search),t=q.get('title'),x=q.get('text')||q.get('url');if(t||x){const m=(x||'').match(/https?:\/\/\S+/);setTimeout(()=>{tab='b';bid=null;render();beatM('',{name:(t||'').slice(0,60),link:m?m[0]:''})},400);history.replaceState(null,'',location.pathname)}}catch(e){}})();
+
+
+/* ---------- BACKUP DOWNLOAD + PIN LOCK ---------- */
+function dlBackup(){const o={app:'Songwriting ERP',date:new Date().toISOString(),data:{sessions:S.sessions,beats:S.beats,raws:S.raws,parts:S.parts,targets:S.targets,frees:S.frees,vault:S.vault}},u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='songwriting-backup-'+TD()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Backup downloaded')}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sw|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pinM(){modal(`<h3>🔒 App lock</h3><p class="mu" style="margin:6px 0 12px">${cfg.pin?'A PIN is set.':'Ask for a PIN every time the app opens.'}</p><form onsubmit="pinSet(event)"><label>New PIN (4 to 8 digits)</label><input name="p" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required><button class="btn wide">${cfg.pin?'Change PIN':'Set PIN'}</button></form>${cfg.pin?'<button class="ghost" style="width:100%;margin-top:8px" onclick="cfg.pin=\'\';saveCfg();closeM();toast(\'PIN removed\')">Remove PIN</button>':''}`)}
+async function pinSet(ev){ev.preventDefault();cfg.pin=await sha(new FormData(ev.target).get('p'));saveCfg();closeM();toast('PIN set 🔒')}
+function lockCheck(){if(!cfg.pin||sessionStorage.getItem('sw_ok'))return;const d=document.createElement('div');d.id='lk';d.style.cssText='position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px';d.innerHTML='<h2>🔒 Songwriting</h2><input id="lp" type="password" inputmode="numeric" placeholder="PIN" style="max-width:240px;text-align:center;font-size:22px"><button class="btn" id="lb">Unlock</button>';document.body.appendChild(d);
+ const go=async()=>{if(await sha($('#lp').value)===cfg.pin){sessionStorage.setItem('sw_ok','1');d.remove()}else{toast('Wrong PIN');$('#lp').value=''}};$('#lb').onclick=go;$('#lp').onkeydown=e=>{if(e.key==='Enter')go()}}
+lockCheck();try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
+
+/* ---------- GOOGLE SYNC: Apps Script + Sheets + Drive ---------- */
+const saveCfg=()=>{try{localStorage.setItem('sw_cfg',JSON.stringify(cfg))}catch(e){}};
+const saveQ=()=>{try{localStorage.setItem('sw_q',JSON.stringify(Q))}catch(e){}};
+const hasData=()=>S.sessions.length+S.beats.length+S.raws.length+S.parts.length+S.frees.length+S.vault.length+Object.keys(S.targets).length>0;
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+const snap=()=>({sessions:S.sessions,beats:S.beats,raws:S.raws,parts:S.parts,targets:S.targets,frees:S.frees,vault:S.vault});
+const refs=()=>{const o=[];S.beats.forEach(b=>{b.audio&&o.push({id:b.audio,kind:'beats'});b.shot&&o.push({id:b.shot,kind:'photos'})});S.frees.forEach(f=>f.audio&&o.push({id:f.audio,kind:'freestyles'}));S.raws.forEach(r=>{r.photo&&o.push({id:r.photo,kind:'photos'});(r.clips||[]).forEach(c=>o.push({id:c.id,kind:'melodies'}))});S.parts.forEach(p=>(p.clips||[]).forEach(c=>o.push({id:c.id,kind:'parts'})));return o};
+let busy=false,tm,lastErr='',pend=null;
+
+async function api(action,p){
+ if(!cfg.url)throw new Error('Not connected');
+ let r,j;
+ try{r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},p,{action,key:cfg.key}))})}
+ catch(e){throw new Error('Could not reach Google. Check your internet and the Web App URL.')}
+ try{j=await r.json()}catch(e){throw new Error('Unexpected reply. Deploy the script as a Web app with access set to "Anyone".')}
+ if(!j.ok)throw new Error(j.error||'Server error');return j}
+
+function setSt(s){const c=$('#cl');if(!c)return;c.dataset.s=s;$('#ci').textContent={off:'☁️',spin:'🔄',ok:'✅',err:'⚠️'}[s];$('#ct').textContent={off:'Sync',spin:'Syncing',ok:'Synced',err:'Retry'}[s]}
+function kick(){if(!cfg.url)return;clearTimeout(tm);tm=setTimeout(()=>sync(),1500)}
+function qUp(id,kind,f){if(f&&f.size>25*1048576){toast('Over 25 MB: kept on this device only, not sent to Drive');return}Q.up=Q.up.filter(x=>x.id!==id);Q.up.push({id,kind});saveQ();kick()}
+function qDel(id){Q.up=Q.up.filter(x=>x.id!==id);if(cfg.url&&!Q.del.includes(id))Q.del.push(id);saveQ();kick()}
+function applyCloud(r){S=Object.assign({sessions:[],beats:[],raws:[],parts:[],targets:{},frees:[],vault:[],ideas:[]},r.data,{rev:r.rev});cfg.pushedRev=r.rev;mig();persist();render()}
+
+async function sync(manual){
+ if(!cfg.url||busy)return;
+ if(!navigator.onLine){lastErr='You are offline. Changes are safe on this device and will sync later.';setSt('err');if(manual)toast(lastErr);return}
+ busy=true;setSt('spin');lastErr='';let again=false,fail=0;
+ try{
+  for(const q of Q.up.slice()){try{const f=await bget(q.id);if(f)await api('upload',{id:q.id,kind:q.kind,name:f.name||'file',mime:f.type,data:await b64(f)});Q.up=Q.up.filter(x=>x!==q);saveQ()}catch(e){fail++;lastErr='File upload failed: '+e.message;break}}
+  const r=await api('load'),cloudHas=r.count>0;cfg.sheet=r.sheetUrl;cfg.folder=r.folderUrl;
+  if(!cfg.synced&&cloudHas&&hasData()){saveCfg();pend=r;busy=false;setSt('err');lastErr='Choose which data to keep';conflictM();return}
+  const act=!cfg.synced?(cloudHas?'pull':hasData()?'push':'none'):(r.rev>S.rev?'pull':S.rev>r.rev?'push':'none');
+  if(act==='pull'){if(!manual&&/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName))again=false;else applyCloud(r)}
+  else if(act==='push'){const rv=S.rev;await api('save',{rev:rv,data:snap()});cfg.pushedRev=rv}
+  else cfg.pushedRev=S.rev;
+  cfg.synced=true;
+  if(Q.del.length){const ids=Q.del.slice();await api('del',{ids});Q.del=Q.del.filter(x=>!ids.includes(x));saveQ()}
+  cfg.last=Date.now();saveCfg();setSt(fail?'err':'ok');if(manual)toast(fail?lastErr:'Saved to Google ✓');
+ }catch(e){if(e.message==='stale')again=true;else{lastErr=e.message;setSt('err');if(manual)toast('Sync failed: '+e.message)}}
+ busy=false;
+ if(again||(cfg.synced&&!lastErr&&S.rev>(cfg.pushedRev||0)))kick()}
+
+function syncM(){
+ const n=Q.up.length,on=!!cfg.url;
+ modal(`<h3>☁️ Google backup</h3>${on?`<div class="stat ${lastErr?'warn':'ok'}">${lastErr?esc(lastErr):'Connected ✓ everything is saved to Google'}</div>
+ <div class="mu">Last backed up: ${cfg.last?new Date(cfg.last).toLocaleString():'never'}${n?' · ⚠ '+n+' file(s) not in Drive yet':' · all files are in Drive ☁️'}</div>
+ <div class="row"><button class="btn" onclick="closeM();sync(true)">Sync now</button>${cfg.sheet?`<a class="ghost" href="${esc(cfg.sheet)}" target="_blank" rel="noopener">📄 Sheet</a>`:''}${cfg.folder?`<a class="ghost" href="${esc(cfg.folder)}" target="_blank" rel="noopener">📁 Drive</a>`:''}</div>`
+ :`<p class="mu" style="margin:6px 0 14px">Paste the Web App URL and secret key from your Apps Script deployment to store everything permanently in Google Sheets and Drive.</p>`}
+ <form onsubmit="connect(event)" style="margin-top:14px"><label>Web app URL</label><input name="url" required placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg.url||'')}"><label>Secret key</label><input name="key" type="password" required value="${esc(cfg.key||'')}"><button class="btn wide">${on?'Update connection':'Connect'}</button></form>
+ <div class="row" style="margin-top:14px"><button class="ghost" onclick="dlBackup()">⬇ Download backup</button><button class="ghost" onclick="pinM()">🔒 PIN lock</button></div>
+ ${on?'<button class="ghost" style="width:100%" onclick="disc()">Disconnect (data stays on this device)</button>':''}`)}
+async function connect(ev){ev.preventDefault();const f=new FormData(ev.target),b=ev.target.querySelector('.btn'),old=cfg,u=f.get('url').trim();b.disabled=true;b.textContent='Connecting…';
+ cfg={url:u,key:f.get('key').trim(),synced:old.url===u&&old.synced,pushedRev:old.pushedRev||0};
+ try{await api('ping')}catch(e){cfg=old;b.disabled=false;b.textContent='Connect';toast(e.message);return}
+ if(!cfg.synced){refs().forEach(x=>{if(!Q.up.some(q=>q.id===x.id))Q.up.push(x)});saveQ()}
+ saveCfg();closeM();sync(true)}
+function disc(){cfg={};saveCfg();Q={up:[],del:[]};saveQ();setSt('off');closeM();toast('Disconnected')}
+function conflictM(){modal(`<h3>Data found on both sides</h3><p class="mu" style="margin:6px 0 14px">Your Google Sheet already has records and so does this device. Which one should be kept?</p>
+ <button class="btn wide" onclick="useCloud()">Use Google data (replace this device)</button><button class="btn alt wide" onclick="useLocal()">Use this device (replace Google data)</button>`)}
+function useCloud(){closeM();applyCloud(pend);cfg.synced=true;saveCfg();sync(true)}
+function useLocal(){closeM();S.rev=Math.max(Date.now(),pend.rev+1);persist();cfg.synced=true;saveCfg();sync(true)}
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+mig();setSt(cfg.url?'spin':'off');
+wDraw();render();setTimeout(welcome,800);
+if(cfg.url)sync();
+</script></body></html>
